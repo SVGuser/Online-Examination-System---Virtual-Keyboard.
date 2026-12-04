@@ -1,0 +1,518 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Examination Login</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #101b38, #243b65);
+}
+
+.container {
+    width: 400px;
+    max-width: 92%;
+    background: white;
+    padding: 35px;
+    border-radius: 14px;
+    box-shadow: 0 10px 35px rgba(0,0,0,0.3);
+}
+
+.logo {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.logo h2 {
+    color: #172c50;
+    margin-bottom: 8px;
+}
+
+.logo p {
+    color: #777;
+    font-size: 13px;
+}
+
+label {
+    display: block;
+    margin: 15px 0 7px;
+    font-weight: bold;
+    color: #333;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    font-size: 16px;
+    outline: none;
+}
+
+input:focus {
+    border-color: #2456a6;
+}
+
+#dob {
+    letter-spacing: 5px;
+    font-size: 19px;
+}
+
+.keyboard {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 9px;
+    margin-top: 18px;
+}
+
+.key {
+    padding: 13px;
+    border: none;
+    border-radius: 7px;
+    background: #e9eef7;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.key:hover {
+    background: #cbd9f0;
+}
+
+.key.action {
+    background: #dce4f1;
+    font-size: 14px;
+}
+
+.login-btn {
+    width: 100%;
+    padding: 14px;
+    margin-top: 22px;
+    border: none;
+    border-radius: 7px;
+    background: #174b91;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.login-btn:hover {
+    background: #10376d;
+}
+
+.message {
+    margin-top: 15px;
+    text-align: center;
+    font-size: 14px;
+}
+
+.success {
+    color: green;
+}
+
+.error {
+    color: red;
+}
+
+#examScreen {
+    display: none;
+    text-align: center;
+}
+
+#examScreen h2 {
+    color: #198754;
+    margin-bottom: 15px;
+}
+
+.timer {
+    margin-top: 20px;
+    font-size: 22px;
+    font-weight: bold;
+    color: #174b91;
+}
+
+@media(max-width:450px) {
+    .container {
+        padding: 25px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="loginScreen">
+
+    <div class="logo">
+        <h2>EXAMINATION PORTAL</h2>
+        <p>Student Authentication System</p>
+    </div>
+
+    <form id="loginForm">
+
+        <label for="registration">
+            Registration Number
+        </label>
+
+        <input
+            type="text"
+            id="registration"
+            placeholder="Enter Registration Number"
+            maxlength="12"
+            autocomplete="off"
+            required
+        >
+
+        <label for="dob">
+            Date of Birth (DDMMYYYY)
+        </label>
+
+        <input
+            type="password"
+            id="dob"
+            placeholder="Enter Date of Birth"
+            maxlength="8"
+            inputmode="none"
+            autocomplete="off"
+            readonly
+            required
+        >
+
+        <div class="keyboard" id="keyboard">
+
+            <button type="button" class="key" data-key="1">1</button>
+            <button type="button" class="key" data-key="2">2</button>
+            <button type="button" class="key" data-key="3">3</button>
+
+            <button type="button" class="key" data-key="4">4</button>
+            <button type="button" class="key" data-key="5">5</button>
+            <button type="button" class="key" data-key="6">6</button>
+
+            <button type="button" class="key" data-key="7">7</button>
+            <button type="button" class="key" data-key="8">8</button>
+            <button type="button" class="key" data-key="9">9</button>
+
+            <button type="button" class="key action" data-action="clear">
+                Clear
+            </button>
+
+            <button type="button" class="key" data-key="0">0</button>
+
+            <button type="button" class="key action" data-action="backspace">
+                Delete
+            </button>
+
+        </div>
+
+        <button type="submit" class="login-btn">
+            Login
+        </button>
+
+        <div id="message" class="message"></div>
+
+    </form>
+</div>
+
+
+<!-- Successful Login / Examination Screen -->
+
+<div class="container" id="examScreen">
+
+    <h2>Login Successful!</h2>
+
+    <p>Welcome to the Examination Portal.</p>
+
+    <p id="studentInfo"></p>
+
+    <div class="timer" id="timer">
+        Exam Not Started
+    </div>
+
+    <div id="examContent"></div>
+
+</div>
+
+
+<script>
+
+// =====================================
+// CONFIGURATION
+// =====================================
+
+// Demo credentials.
+// Replace with backend authentication
+// before deploying in production.
+
+const VALID_REGISTRATION = "260520211521";
+const VALID_DOB = "02091975";
+
+const EXAM_DURATION = 30 * 60; // 30 minutes
+
+
+// =====================================
+// VIRTUAL KEYBOARD
+// =====================================
+
+const dobInput = document.getElementById("dob");
+
+document.getElementById("keyboard")
+.addEventListener("click", function(event) {
+
+    const button = event.target.closest("button");
+
+    if (!button) return;
+
+    const key = button.dataset.key;
+    const action = button.dataset.action;
+
+    if (key !== undefined) {
+
+        if (dobInput.value.length < 8) {
+            dobInput.value += key;
+        }
+
+    }
+
+    if (action === "clear") {
+        dobInput.value = "";
+    }
+
+    if (action === "backspace") {
+        dobInput.value = dobInput.value.slice(0, -1);
+    }
+
+});
+
+
+// =====================================
+// LOGIN AUTHENTICATION
+// =====================================
+
+document.getElementById("loginForm")
+.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    const registration =
+        document.getElementById("registration").value.trim();
+
+    const dob = dobInput.value;
+
+    const message = document.getElementById("message");
+
+    message.className = "message";
+
+    if (!/^\d{12}$/.test(registration)) {
+        message.textContent = "Enter a valid 12-digit registration number.";
+        message.classList.add("error");
+        return;
+    }
+
+    if (!/^\d{8}$/.test(dob) || !isValidDOB(dob)) {
+        message.textContent = "Enter a valid date of birth.";
+        message.classList.add("error");
+        return;
+    }
+
+    if (
+        registration === VALID_REGISTRATION &&
+        dob === VALID_DOB
+    ) {
+
+        message.textContent = "Login Successful!";
+        message.classList.add("success");
+
+        setTimeout(() => {
+
+            document.getElementById("loginScreen").style.display = "none";
+
+            document.getElementById("examScreen").style.display = "block";
+
+            document.getElementById("studentInfo").textContent =
+                "Registration Number: " + registration;
+
+            startExam();
+
+        }, 500);
+
+    } else {
+
+        message.textContent =
+            "Invalid Registration Number or Date of Birth.";
+
+        message.classList.add("error");
+
+    }
+
+});
+
+
+// =====================================
+// DATE OF BIRTH VALIDATION
+// =====================================
+
+function isValidDOB(value) {
+
+    const day = Number(value.substring(0, 2));
+    const month = Number(value.substring(2, 4));
+    const year = Number(value.substring(4, 8));
+
+    const date = new Date(year, month - 1, day);
+
+    return (
+        date.getFullYear() === year &&
+        date.getMonth() === month - 1 &&
+        date.getDate() === day
+    );
+}
+
+
+// =====================================
+// EXAM TIMER
+// DEVELOPER INTEGRATION SECTION
+// =====================================
+
+let remainingTime = EXAM_DURATION;
+let timerInterval = null;
+let examSubmitted = false;
+
+function startExam() {
+
+    // Developer can load questions here.
+    loadQuestions();
+
+    updateTimer();
+
+    timerInterval = setInterval(() => {
+
+        if (remainingTime <= 0) {
+
+            clearInterval(timerInterval);
+
+            autoSubmitExam();
+
+            return;
+        }
+
+        remainingTime--;
+
+        updateTimer();
+
+        checkExamStatus();
+
+    }, 1000);
+
+}
+
+
+// =====================================
+// UPDATE TIMER DISPLAY
+// =====================================
+
+function updateTimer() {
+
+    const minutes = Math.floor(remainingTime / 60);
+    const seconds = remainingTime % 60;
+
+    document.getElementById("timer").textContent =
+        "Time Remaining: " +
+        String(minutes).padStart(2, "0") + ":" +
+        String(seconds).padStart(2, "0");
+
+}
+
+
+// =====================================
+// DEVELOPER: ADD QUESTIONS HERE
+// =====================================
+
+function loadQuestions() {
+
+    // Add examination questions here.
+    // Example:
+    //
+    // document.getElementById("examContent")
+    //     .innerHTML = "Your questions will appear here.";
+
+    console.log("Exam questions can be loaded here.");
+
+}
+
+
+// =====================================
+// DEVELOPER: CHECK EXAM STATUS
+// =====================================
+
+function checkExamStatus() {
+
+    // Add your examination status checking logic.
+    // Example:
+    // Check whether all questions are answered.
+    // Check whether the exam has been terminated.
+
+}
+
+
+// =====================================
+// AUTOMATIC EXAM SUBMISSION
+// =====================================
+
+function autoSubmitExam() {
+
+    if (examSubmitted) return;
+
+    examSubmitted = true;
+
+    clearInterval(timerInterval);
+
+    document.getElementById("timer").textContent =
+        "Time Over!";
+
+    submitExam();
+
+}
+
+
+// =====================================
+// DEVELOPER: FINAL SUBMISSION FUNCTION
+// =====================================
+
+function submitExam() {
+
+    // Developer can send answers to the backend API.
+    //
+    // Example:
+    // fetch("/api/exam/submit", {
+    //     method: "POST",
+    //     headers: {
+    //         "Content-Type": "application/json"
+    //     },
+    //     body: JSON.stringify({
+    //         answers: userAnswers
+    //     })
+    // });
+
+    document.getElementById("examContent").textContent =
+        "Your examination has been submitted successfully.";
+
+    console.log("Exam submitted.");
+
+}
+
+</script>
+
+</body>
+</html>
