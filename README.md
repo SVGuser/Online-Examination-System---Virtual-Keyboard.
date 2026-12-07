@@ -2,6 +2,10 @@
 Designing responsive react based timer countdown to auto submit the test online. This repository consist HTML, CSS and JavaScript file to learn how to login in Government exams while preparing to clear popular exams like SSC - CGL, UGC-NET, GATE and integrating timer as well as virtual keyboard to teach enter the correct login credential to test.
 # Images of Screenshots from folder.
 <img width="1450" height="898" alt="Screenshot 2026-12-07 201859" src="https://github.com/user-attachments/assets/ef4198a0-ae8b-4d19-aa5d-1f36dd701dc6" />
+<img width="574" height="865" alt="Screenshot 2026-12-07 202655" src="https://github.com/user-attachments/assets/525862a7-36ed-4155-8866-056b03798892" />
+
+<img width="567" height="576" alt="Screenshot 2026-12-07 202552" src="https://github.com/user-attachments/assets/55f7125d-1a8e-4d84-95e7-c5c8153a3eb0" />
+
 <img width="1450" height="898" alt="Screenshot 2026-12-07 201859" src="https://github.com/user-attachments/assets/06e4f7b8-8292-4b05-834d-abed2a5debb8" />
 
 # 📝 Smart Online Examination System with Virtual Keyboard (MERN Stack)
