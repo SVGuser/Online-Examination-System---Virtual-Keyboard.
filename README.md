@@ -1,11 +1,12 @@
 # Online-Examination-System---Virtual-Keyboard.
 Designing responsive react based timer countdown to auto submit the test online. This repository consist HTML, CSS and JavaScript file to learn how to login in Government exams while preparing to clear popular exams like SSC - CGL, UGC-NET, GATE and integrating timer as well as virtual keyboard to teach enter the correct login credential to test.
-# 📝 Online Examination System with Virtual Keyboard (MERN Stack)
+# 📝 Smart Online Examination System with Virtual Keyboard (MERN Stack)
 
 A web-based online examination platform built on the **MERN stack** (MongoDB, Express.js, React, Node.js).
 Students take timed exams in the browser and type their answers using a built-in **on-screen virtual keyboard**,
 which makes the system usable on touch devices, kiosks and shared lab computers, and gives examiners more control
 over how answers are entered.
+https://chatgpt.com/s/i_6b16c4fa05648191991c0ac96c0f44b6
 
 > 🚧 **Status:** Planning / design phase. This README describes the target architecture and features.
 > Code will be developed step by step following the [Roadmap](#-roadmap).
